@@ -1,0 +1,22 @@
+{
+  "name": "atm-management-system",
+  "version": "1.0.0",
+  "description": "File-based ATM Management System with Node.js, Express, and a modern vanilla JS frontend.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "node",
+    "express",
+    "atm",
+    "banking",
+    "vanilla-js",
+    "tailwind"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}

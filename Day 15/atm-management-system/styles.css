@@ -1,0 +1,154 @@
+/* styles.css */
+/* shadcn/ui-inspired minimal tokens for vanilla HTML */
+
+:root {
+  --radius: 10px;
+  --border: #262626;
+  --card: #111111;
+  --muted: #1a1a1a;
+}
+
+.radix-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 10px 25px -5px rgba(0,0,0,0.3), 0 8px 10px -6px rgba(0,0,0,0.25);
+}
+
+.radix-label {
+  display: block;
+  font-size: 0.825rem;
+  color: #a3a3a3;
+  margin-bottom: 6px;
+}
+
+.radix-input {
+  width: 100%;
+  background: #0d0d0d;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  color: #fafafa;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.radix-input:focus {
+  border-color: #7c3aed;
+  box-shadow: 0 0 0 3px rgba(124,58,237,0.2);
+}
+
+.radix-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.radix-btn.variant-primary {
+  background: #7c3aed;
+  border-color: #7c3aed;
+  color: #fff;
+}
+.radix-btn.variant-primary:hover {
+  background: #6d28d9;
+  border-color: #6d28d9;
+}
+.radix-btn.variant-secondary {
+  background: #151515;
+  color: #fafafa;
+}
+.radix-btn.variant-secondary:hover {
+  background: #1b1b1b;
+}
+.radix-btn.variant-ghost {
+  background: transparent;
+  color: #fafafa;
+}
+.radix-btn.variant-ghost:hover {
+  background: #151515;
+}
+
+.radix-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  width: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  color: #d4d4d4;
+  background: #151515;
+}
+.radix-icon-btn:hover {
+  background: #1b1b1b;
+}
+
+/* Dialog (Radix-like) */
+.radix-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+.radix-dialog[aria-hidden="true"] {
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.radix-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10,10,10,0.6);
+  backdrop-filter: blur(2px);
+  transition: opacity 150ms ease;
+  opacity: 0;
+}
+.radix-dialog-overlay[data-state="open"] { opacity: 1; }
+.radix-dialog-overlay[data-state="closed"] { opacity: 0; }
+
+.radix-dialog-content {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+  transform: translateY(10px) scale(0.98);
+  opacity: 0;
+  transition: transform 150ms ease, opacity 150ms ease;
+}
+.radix-dialog-content[data-state="open"] {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+}
+.radix-dialog-content[data-state="closed"] {
+  transform: translateY(10px) scale(0.98);
+  opacity: 0;
+}
+
+/* Toasts */
+#toast-root { pointer-events: none; }
+.radix-toast {
+  pointer-events: auto;
+  background: #101010;
+  border: 1px solid var(--border);
+  color: #fafafa;
+  padding: 10px 12px;
+  border-radius: 10px;
+  min-width: 240px;
+  box-shadow: 0 10px 25px -5px rgba(0,0,0,0.35), 0 8px 10px -6px rgba(0,0,0,0.3);
+  transition: transform 150ms ease, opacity 150ms ease;
+}
+.radix-toast.hide {
+  opacity: 0;
+  transform: translateY(-6px);
+}

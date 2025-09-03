@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en" class="h-full bg-neutral-950 text-neutral-100">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ATM Management System</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            background: '#0a0a0a',
+            foreground: '#fafafa',
+            card: '#111111',
+            muted: '#1a1a1a',
+            primary: {
+              DEFAULT: '#7c3aed',
+              foreground: '#ffffff'
+            },
+            success: '#16a34a',
+            error: '#ef4444',
+            border: '#262626'
+          },
+          boxShadow: {
+            soft: '0 10px 25px -5px rgba(0,0,0,0.3), 0 8px 10px -6px rgba(0,0,0,0.25)'
+          }
+        }
+      }
+    }
+  </script>
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="h-full">
+  <!-- Toast container -->
+  <div id="toast-root" class="fixed top-4 right-4 z-50 space-y-3"></div>
+
+  <div class="min-h-full">
+    <!-- Header -->
+    <header class="border-b border-border bg-neutral-950/80 backdrop-blur supports-[backdrop-filter]:bg-neutral-950/60">
+      <div class="mx-auto max-w-5xl px-4 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="h-9 w-9 rounded-lg bg-primary/20 flex items-center justify-center">
+            <span class="text-primary font-semibold">ATM</span>
+          </div>
+          <span class="text-sm text-neutral-400">Simple. Secure. Fast.</span>
+        </div>
+        <button id="logoutBtn" class="hidden radix-btn variant-secondary px-3 py-2 rounded-md text-sm">
+          Logout
+        </button>
+      </div>
+    </header>
+
+    <!-- Main -->
+    <main class="mx-auto max-w-5xl px-4 py-8">
+      <!-- Auth Card -->
+      <section id="authSection" class="grid md:grid-cols-2 gap-6">
+        <!-- Login -->
+        <div class="radix-card p-6">
+          <h2 class="text-lg font-semibold mb-1">Login</h2>
+          <p class="text-sm text-neutral-400 mb-4">Access your account with your Account ID and PIN.</p>
+          <form id="loginForm" class="space-y-3">
+            <div>
+              <label class="radix-label">Account ID</label>
+              <input type="text" id="loginAccountID" required class="radix-input" placeholder="e.g., ACCXXXX" />
+            </div>
+            <div>
+              <label class="radix-label">PIN</label>
+              <input type="password" id="loginPin" required class="radix-input" placeholder="4-digit PIN" />
+            </div>
+            <button class="radix-btn variant-primary w-full">Login</button>
+          </form>
+        </div>
+
+        <!-- Register -->
+        <div class="radix-card p-6">
+          <h2 class="text-lg font-semibold mb-1">Register</h2>
+          <p class="text-sm text-neutral-400 mb-4">Create a new account. We’ll generate your Account ID and PIN.</p>
+          <form id="registerForm" class="space-y-3">
+            <div>
+              <label class="radix-label">Full name</label>
+              <input type="text" id="registerName" required class="radix-input" placeholder="Your name" />
+            </div>
+            <div>
+              <label class="radix-label">Initial deposit (optional)</label>
+              <input type="number" min="0" step="0.01" id="registerInitial" class="radix-input" placeholder="0.00" />
+            </div>
+            <button class="radix-btn variant-secondary w-full">Create account</button>
+          </form>
+
+          <div id="registerResult" class="hidden mt-4 p-4 rounded-md border border-border bg-muted text-sm"></div>
+        </div>
+      </section>
+
+      <!-- Dashboard -->
+      <section id="dashboardSection" class="hidden">
+        <div class="radix-card p-6 mb-6">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-semibold">Welcome, <span id="userName"></span></h2>
+              <p class="text-sm text-neutral-400">Account ID: <span id="userAccountID" class="font-mono"></span></p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="depositOpen" class="radix-btn variant-primary">Deposit</button>
+              <button id="withdrawOpen" class="radix-btn variant-ghost">Withdraw</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-6">
+          <!-- Balance Card -->
+          <div class="radix-card p-6 md:col-span-1">
+            <h3 class="text-sm text-neutral-400 mb-2">Current balance</h3>
+            <div class="text-3xl font-semibold" id="balanceDisplay">$0.00</div>
+            <button id="refreshBalance" class="mt-4 radix-btn variant-secondary w-full">Refresh</button>
+          </div>
+
+          <!-- Transactions Card -->
+          <div class="radix-card p-0 md:col-span-2 overflow-hidden">
+            <div class="p-4 border-b border-border flex items-center justify-between">
+              <h3 class="text-sm font-medium">Transaction history</h3>
+              <button id="refreshTx" class="radix-btn variant-ghost">Refresh</button>
+            </div>
+            <div id="txList" class="max-h-[420px] overflow-y-auto p-4 space-y-3"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Deposit Dialog -->
+  <div id="depositDialog" class="radix-dialog" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="depositTitle">
+    <div class="radix-dialog-overlay" data-state="closed"></div>
+    <div class="radix-dialog-content" data-state="closed" role="document">
+      <div class="flex items-start justify-between">
+        <h3 id="depositTitle" class="text-lg font-semibold">Deposit funds</h3>
+        <button class="radix-icon-btn" data-close>&times;</button>
+      </div>
+      <form id="depositForm" class="mt-4 space-y-3">
+        <div>
+          <label class="radix-label">Amount</label>
+          <input type="number" id="depositAmount" min="0.01" step="0.01" required class="radix-input" placeholder="0.00" />
+        </div>
+        <button class="radix-btn variant-primary w-full">Confirm deposit</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Withdraw Dialog -->
+  <div id="withdrawDialog" class="radix-dialog" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="withdrawTitle">
+    <div class="radix-dialog-overlay" data-state="closed"></div>
+    <div class="radix-dialog-content" data-state="closed" role="document">
+      <div class="flex items-start justify-between">
+        <h3 id="withdrawTitle" class="text-lg font-semibold">Withdraw funds</h3>
+        <button class="radix-icon-btn" data-close>&times;</button>
+      </div>
+      <form id="withdrawForm" class="mt-4 space-y-3">
+        <div>
+          <label class="radix-label">Amount</label>
+          <input type="number" id="withdrawAmount" min="0.01" max="500" step="0.01" required class="radix-input" placeholder="0.00" />
+          <p class="text-xs text-neutral-500 mt-1">Per-transaction limit $500. Daily limit $1000.</p>
+        </div>
+        <button class="radix-btn variant-primary w-full">Confirm withdrawal</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
